@@ -17,7 +17,7 @@ repositories {
     // See https://docs.gradle.org/current/userguide/declaring_repositories.html
     // for more information about repositories.
     mavenCentral()
-    maven { url "https://api.modrinth.com/maven" }
+    maven { url = "https://api.modrinth.com/maven" }
 }
 
 loom {
@@ -48,10 +48,11 @@ dependencies {
 }
 
 processResources {
-    inputs.property "version", project.version
+    def version = project.version
+    inputs.property "version", version
 
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand "version": version
     }
 }
 
@@ -78,8 +79,11 @@ java {
 }
 
 jar {
+    def archivesName = project.base.archivesName.get()
+    inputs.property "archivesName", archivesName
+
     from("LICENSE") {
-        rename { "${it}_${project.base.archivesName.get()}" }
+        rename { "${it}_$archivesName" }
     }
 }
 
