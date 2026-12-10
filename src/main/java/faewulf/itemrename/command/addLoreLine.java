@@ -1,7 +1,6 @@
 package faewulf.itemrename.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -9,9 +8,9 @@ import faewulf.itemrename.util.loreEditor;
 import faewulf.itemrename.util.ownerCheck;
 import faewulf.itemrename.util.permission;
 import faewulf.itemrename.util.stringParser;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -24,19 +23,8 @@ public class addLoreLine {
     static public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("addloreline")
-                        .requires(CommandSourceStack::isPlayer)
-                        .requires(
-                                source -> {
-                                    // multiplayer case
-                                    if (source.getServer() != null && source.getServer().isDedicatedServer()) {
-                                        return Permissions.check(source, permission.ADDLORELINE, 1);
-                                    } else {
-                                        // fallback true for single player world
-                                        return true;
-                                    }
-                                }
-                        )
-                        .then(Commands.argument("lore", StringArgumentType.greedyString())
+                        .requires(permission.require(permission.ADDLORELINE))
+                        .then(Commands.argument("lore", StringArgument.greedyString())
                                 .executes(addLoreLine::run)
                         )
         );
@@ -60,7 +48,7 @@ public class addLoreLine {
         List<Component> formatted = new ArrayList<>();
         try {
             //get input string
-            String name = StringArgumentType.getString(context, "lore");
+            String name = StringArgument.getString(context, "lore");
 
             // Break down the string using \n
             String[] list = name.split("\\\\n");

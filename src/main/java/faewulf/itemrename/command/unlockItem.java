@@ -6,7 +6,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import faewulf.itemrename.util.ownerCheck;
 import faewulf.itemrename.util.permission;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.component.DataComponents;
@@ -20,18 +19,7 @@ public class unlockItem {
     static public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("unlockitem")
-                        .requires(CommandSourceStack::isPlayer)
-                        .requires(
-                                source -> {
-                                    // multiplayer case
-                                    if (source.getServer() != null && source.getServer().isDedicatedServer()) {
-                                        return Permissions.check(source, permission.UNLOCK, 1);
-                                    } else {
-                                        // fallback true for single player world
-                                        return true;
-                                    }
-                                }
-                        )
+                        .requires(permission.require(permission.UNLOCK))
                         .executes(unlockItem::run)
         );
     }

@@ -7,6 +7,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import java.util.Objects;
@@ -15,7 +16,7 @@ public class ownerCheck {
     static public void check(ServerPlayer player, ItemStack item) throws CommandSyntaxException {
 
         //if has admin permission then bypass the check
-        if (Permissions.check(player, permission.ADMIN, 3))
+        if (Permissions.check(player, permission.ADMIN, PermissionLevel.ADMINS))
             return;
 
         //get data
