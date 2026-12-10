@@ -1,16 +1,15 @@
 package faewulf.itemrename.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import faewulf.itemrename.util.ownerCheck;
 import faewulf.itemrename.util.permission;
 import faewulf.itemrename.util.stringParser;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,19 +20,8 @@ public class rename {
     static public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("rename")
-                        .requires(CommandSourceStack::isPlayer)
-                        .requires(
-                                source -> {
-                                    // multiplayer case
-                                    if (source.getServer() != null && source.getServer().isDedicatedServer()) {
-                                        return Permissions.check(source, permission.RENAME, 1);
-                                    } else {
-                                        // fallback true for single player world
-                                        return true;
-                                    }
-                                }
-                        )
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .requires(permission.require(permission.RENAME))
+                        .then(Commands.argument("name", StringArgument.greedyString())
                                 .executes(rename::run)
                         )
         );
@@ -57,7 +45,7 @@ public class rename {
         Component formatted;
         try {
             //get input string
-            String name = StringArgumentType.getString(context, "name");
+            String name = StringArgument.getString(context, "name");
 
             //parse string to text format
             formatted = stringParser.stringToText(name);

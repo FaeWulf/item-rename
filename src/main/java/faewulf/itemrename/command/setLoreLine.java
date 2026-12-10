@@ -1,8 +1,6 @@
 package faewulf.itemrename.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -10,9 +8,10 @@ import faewulf.itemrename.util.loreEditor;
 import faewulf.itemrename.util.ownerCheck;
 import faewulf.itemrename.util.permission;
 import faewulf.itemrename.util.stringParser;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -23,20 +22,9 @@ public class setLoreLine {
     static public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("setloreline")
-                        .requires(CommandSourceStack::isPlayer)
-                        .requires(
-                                source -> {
-                                    // multiplayer case
-                                    if (source.getServer() != null && source.getServer().isDedicatedServer()) {
-                                        return Permissions.check(source, permission.SETLORELINE, 1);
-                                    } else {
-                                        // fallback true for single player world
-                                        return true;
-                                    }
-                                }
-                        )
-                        .then(Commands.argument("line number", IntegerArgumentType.integer(1, 256))
-                                .then(Commands.argument("lore", StringArgumentType.greedyString())
+                        .requires(permission.require(permission.SETLORELINE))
+                        .then(Commands.argument("line number", IntegerArgument.integer(1, 256))
+                                .then(Commands.argument("lore", StringArgument.greedyString())
                                         //optional force straight
                                         .executes(setLoreLine::run)
                                 )
@@ -46,7 +34,7 @@ public class setLoreLine {
 
     static private int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 
-        int line = IntegerArgumentType.getInteger(context, "line number");
+        int line = IntegerArgument.getInteger(context, "line number");
 
         ServerPlayer player = context.getSource().getPlayerOrException();
 
@@ -64,7 +52,7 @@ public class setLoreLine {
         Component formatted;
         try {
             //get input string
-            String name = StringArgumentType.getString(context, "lore");
+            String name = StringArgument.getString(context, "lore");
 
             //parse string to text format
             formatted = stringParser.stringToText(name);
