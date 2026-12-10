@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
     id 'maven-publish'
 }
 
@@ -44,7 +44,7 @@ dependencies {
     implementation  "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     //permission
-    implementation include('me.lucko:fabric-permissions-api:0.7.0')
+    implementation include('me.lucko:fabric-permissions-api:0.7.2')
 }
 
 processResources {
